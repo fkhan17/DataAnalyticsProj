@@ -1,0 +1,107 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample of DIGOXIN.csv rows stands in for the PROC IMPORT of the full file */
+5          data DIGOXINdat;
+6          	length TRTMT $ 7 SEX $ 6 DIABETES $ 3 PREVMI $ 3 ANGINA $ 3 CVD $ 3;
+7          	infile datalines dsd truncover;
+8          	input TRTMT $ AGE SEX $ BMI HEARTRTE DIABP SYSBP DIABETES $ PREVMI $ ANGINA $ CVD $;
+9          datalines;
+110        ;
+111        run;
+NOTE: DATA WORK.DIGOXINDAT
+
+NOTE: Processing inline DATALINES (100 lines)
+
+NOTE: The data set WORK.DIGOXINDAT has 100 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+112
+113        Data digoxinhyp;
+114        	Set DIGOXINdat;
+115
+116        	If SYSBP >=140 or DIABP >=90 Then
+117        		Hypertension="YES";
+118        	Else
+119        		Hypertension="No";
+120        run;
+NOTE: DATA WORK.DIGOXINHYP
+
+
+NOTE: There were 100 observations read from the data set WORK.DIGOXINDAT.
+NOTE: The data set WORK.DIGOXINHYP has 100 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+121
+122        Proc freq data=digoxinhyp;
+123        	tables Hypertension*DIABETES;
+124        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+125
+126        *there are 707 people with diabetes and hypertension;
+127
+128        Proc means data=digoxinhyp;
+129        	class CVD;
+130        	var BMI;
+131        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+132
+133        *Average BMI of people with CVD is 27.16;
+134
+135        data agegroupdata;
+136        	set digoxinhyp;
+137
+138        	If AGE<30 then
+139        		AGEGROUP="Young Adult";
+140        	else if AGE >=65 then
+141        		AGEGROUP="Older Adult";
+142        	else
+143        		AGEGROUP="Adult";
+144        run;
+NOTE: DATA WORK.AGEGROUPDATA
+
+
+NOTE: There were 100 observations read from the data set WORK.DIGOXINHYP.
+NOTE: The data set WORK.AGEGROUPDATA has 100 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+145
+146        proc freq data=agegroupdata;
+147        	tables AGEGROUP;
+148        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+149
+150        *There are 26 young adults, 3369 adults, and 3405 older adults in the study;
+151
+152        proc ttest data=digoxinhyp;
+153        	class SEX;
+154        	var AGE;
+155        run;
+NOTE: PROC TTEST data=WORK.DIGOXINHYP
+
+NOTE: ODS plot written: ./ods_output/ttest_summarypanel.svg
+NOTE: ODS plot written: ./ods_output/ttest_qqplot.svg
+NOTE: PROC TTEST ODS Graphics generated.
+NOTE: PROC TTEST statement used.
+156
+157        *Looking at the equality of variances the p-value is above 5% so the
+158        results of the t-test are considered by looking at the equal variance.
+159        The p-value is greater than the alpha 0.05 therefore the age difference between males
+160        and females is insignificant.
+161        ;
+162
+163        proc freq data=digoxinhyp;
+164        	tables TRTMT*CVD/CHISQ;
+165        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+166
+167        *There is correlation between people that took the active drug (TRTMT) and lower
+168        risk of cardiovascular disease. The p-value<5% making the data statistically significant.
