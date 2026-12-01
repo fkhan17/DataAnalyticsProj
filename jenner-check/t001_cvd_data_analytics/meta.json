@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_cvd_data_analytics",
+  "source_file": "CVD_data_analytics.sas",
+  "source_blob_sha": "c1a975cc81a9be281acb7449a76df4daffb84b8d",
+  "source_commit": "d8db42aa0bf3f8034a6c957351897bb026ec14ea",
+  "notes": "Hypertension/age-group/t-test/chi-square analysis of the digoxin trial data; PROC IMPORT of DIGOXIN.csv replaced by an inline 100-row sample of that file, all analysis steps unchanged."
+}
